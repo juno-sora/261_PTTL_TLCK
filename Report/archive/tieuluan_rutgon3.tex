@@ -1,0 +1,851 @@
+% =====================================================================
+%  TIỂU LUẬN (BẢN RÚT GỌN 3): NGUYÊN LÝ BẤT ĐỊNH VÀ BÀI TOÁN KHÔI PHỤC ĐOẠN TÍN HIỆU BỊ MẤT
+%  Phân tích bài báo Donoho & Stark (1989)
+%  Bản này viết lại Phần 2 thành chuỗi 17 bước đánh số liên tục:
+%  Bước 1-3 -> Bổ đề 2.1; Bước 4-6 -> Định lý 2.1; Bước 7-9 -> Bổ đề 2.2; Bước 10-11 -> Bổ đề 2.3;
+%  Bước 12-14 -> Định lý 2.2; Bước 15-17 -> Mệnh đề 2.1; sau đó mới đến nhận xét và giới hạn.
+%  Biên dịch bằng XeLaTeX (hoặc LuaLaTeX). Hình: Code/plot_v2.py và Code/plot_waveforms.py.
+% =====================================================================
+\documentclass[fontsize=12pt,a4paper,parskip=false]{scrartcl}
+
+% ---------- Trang, phông chữ ----------
+\usepackage[a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm,footskip=1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathptmx}
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\gappto\captionsvietnamese{\renewcommand{\refname}{Tài liệu tham khảo}}
+
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{3pt}
+
+% ---------- Gói khác ----------
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=*}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{xltabular}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\usepackage{xcolor}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.85}
+% bảng và sơ đồ dùng giãn dòng đơn để gọn
+\AtBeginEnvironment{tabularx}{\setstretch{1.0}}
+\AtBeginEnvironment{tabular}{\setstretch{1.0}}
+\AtBeginEnvironment{xltabular}{\setstretch{1.0}}
+\AtBeginEnvironment{tikzpicture}{\setstretch{1.0}}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt}{0.6em}
+\usepackage[hidelinks]{hyperref}
+
+% ô bảng có gạch đầu dòng
+\newcommand{\cellitems}[1]{\begin{itemize}[nosep,leftmargin=1em,label=\textbullet]#1\end{itemize}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------- Định lý ----------
+% đánh số riêng của tiểu luận (theo phần); số hiệu trong bài báo chỉ ghi trong ngoặc
+% mỗi loại kết quả có bộ đếm riêng: Bổ đề 2.1, 2.2, 2.3; Định lý 2.1, 2.2; Mệnh đề 2.1
+\theoremstyle{plain}
+\newtheorem{dl}{Định lý}[section]
+\newtheorem{bd}{Bổ đề}[section]
+\newtheorem{hq}{Hệ quả}[section]
+\newtheorem{md}{Mệnh đề}[section]
+\theoremstyle{definition}
+\newtheorem{dn}{Định nghĩa}[section]
+\newtheorem{nx}{Nhận xét}[section]
+\renewcommand{\proofname}{Chứng minh}
+
+% ---------- Các bước chứng minh: đánh số liên tục trong toàn Phần 2 ----------
+\newcounter{buoc}
+\newcommand{\buoc}[1]{\par\smallskip\noindent\refstepcounter{buoc}\textbf{Bước~\thebuoc}\ (\emph{#1}).\ }
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{cblue}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt}{4pt}
+
+% ---------- Ký hiệu ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\PT}{P_T}
+\newcommand{\PW}{P_W}
+\newcommand{\Id}{I}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\WT}{\abs{W}\abs{T}}
+\newcommand{\snr}{\mathrm{SNR}_T}
+
+% =====================================================================
+\begin{document}
+
+% ---------------- TRANG BÌA ----------------
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+\textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\
+\textbf{KHOA KHOA HỌC ỨNG DỤNG}\\}
+\vspace{0.3cm}
+\rule{0.6\textwidth}{0.6pt}\\[1.2cm]
+\includegraphics[width=3.5cm]{figures/logo_bk.png}\\[1.5cm]
+{\large TIỂU LUẬN MÔN HỌC}\\[0.3cm]
+{\large PHƯƠNG TRÌNH TOÁN LÝ VÀ CƠ SỞ TOÁN ỨNG DỤNG}\\[1.5cm]
+{\LARGE\bfseries NGUYÊN LÝ BẤT ĐỊNH\\[0.2cm] VÀ BÀI TOÁN KHÔI PHỤC ĐOẠN TÍN HIỆU BỊ MẤT}\\[0.6cm]
+{\large Phân tích định lý khôi phục ổn định và thuật toán chiếu luân phiên\\
+trong bài báo của D.\,L.~Donoho và P.\,B.~Stark (1989),\\
+thử nghiệm trên dữ liệu âm thanh}\\[2cm]
+\begin{tabular}{ll}
+Giảng viên hướng dẫn: & TS. Phùng Trọng Thực\\
+Học viên thực hiện:   & Phạm Thị Phương Thanh\\
+Mã số học viên:       & 2670411\\
+Ngành:                & Toán ứng dụng\\
+Năm học:               & 2026 - 2027\\
+\end{tabular}
+\vfill
+{\large Thành phố Hồ Chí Minh, tháng 12 năm 2026}
+\end{titlepage}
+
+% Mục lục: không hiện số trang (đánh số La Mã ẩn để hyperref không trùng nhãn trang)
+\pagenumbering{roman}
+\pagestyle{empty}
+\tableofcontents
+\thispagestyle{empty}
+\clearpage
+
+% Số trang bắt đầu từ 1 tại phần Mở đầu
+\pagenumbering{arabic}
+\pagestyle{plain}
+
+% =====================================================================
+\section*{Mở đầu}
+\addcontentsline{toc}{section}{Mở đầu}
+
+Tín hiệu thu được trong thực tế thường không đầy đủ: một đoạn âm thanh bị mất do lỗi đường truyền, vài mẫu bị hỏng do nhiễu, hoặc thiết bị chỉ ghi được một dải tần. Câu hỏi chung là: \emph{khi nào phần bị mất lấy lại được, và lấy lại bằng cách nào?}
+
+Bài báo \emph{Uncertainty Principles and Signal Recovery} của D.\,L.~Donoho và P.\,B.~Stark (\emph{SIAM Journal on Applied Mathematics}, 1989) \cite{DS89} trả lời bằng nguyên lý bất định (uncertainty principle): một tín hiệu không thể đồng thời tập trung trong một khoảng thời gian ngắn và trong một dải tần hẹp. Thông thường nguyên lý này chỉ ra điều \emph{không thể}; bài báo dùng nó theo chiều ngược lại để chỉ ra điều \emph{có thể}: nếu biết tín hiệu tập trung ở một miền thì phần bị mất ở miền kia có thể khôi phục được.
+
+Tiểu luận gồm ba phần: tổng quan bài báo (Phần~\ref{sec:p1}); phân tích bài toán điền lại đoạn tín hiệu bị mất (Mục~3 và Mục~4 của bài báo): chuỗi chứng minh từng bước từ nguyên lý bất định đến định lý khôi phục và thuật toán, sau đó là nhận xét và các giới hạn (Phần~\ref{sec:p2}); thử nghiệm thuật toán trên hai bản ghi tiếng sáo (Phần~\ref{sec:p3}).
+
+% =====================================================================
+\section{Tổng quan về bài báo}\label{sec:p1}
+
+\subsection{Bối cảnh ra đời}
+
+Phát biểu cổ điển của nguyên lý bất định: nếu hàm $f(t)$ gần như bằng $0$ ngoài một khoảng thời gian dài $\Delta t$ và biến đổi Fourier (Fourier transform) $\hat f(\omega)$ của nó gần như bằng $0$ ngoài một khoảng tần số dài $\Delta\omega$, thì
+\[
+\Delta t\cdot\Delta\omega\ \ge\ 1 .
+\]
+Trong cơ học lượng tử đây là nguyên lý Heisenberg (không xác định đồng thời chính xác vị trí và động lượng); trong xử lý tín hiệu đây là kết quả của Gabor (không đo chính xác được ``tần số tức thời''). Bảng~\ref{tab:boicanh} đặt cách tiếp cận cũ cạnh cách tiếp cận của bài báo.
+
+{\footnotesize\setlength{\parskip}{0pt}
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}LL@{}}
+\caption{Trước và sau bài báo của Donoho và Stark.}\label{tab:boicanh}\\
+\toprule
+\textbf{Khía cạnh} & \textbf{Trước 1989} & \textbf{Donoho và Stark (1989)}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Khía cạnh} & \textbf{Trước 1989} & \textbf{Donoho và Stark (1989)}\\
+\midrule
+\endhead
+Tập mà tín hiệu tập trung & Chỉ là \emph{các khoảng}; trong thực tế tập này thường là hợp nhiều khoảng rời nhau hoặc các điểm rải rác. & \emph{Tập đo được (measurable set) bất kỳ}: $\WT\ge1-\delta$ ($\abs{T},\abs{W}$ là độ đo, $\delta$ nhỏ); bản rời rạc $N_tN_w\ge N$.\\
+\addlinespace
+Công cụ chứng minh & Phức tạp: hàm riêng của biến đổi Fourier (Weyl), trị riêng (eigenvalue) của toán tử compact, hàm sóng cầu dẹt (prolate spheroidal wave functions) của Slepian, Landau, Pollak \cite{SP61,LP61}. & Sơ cấp: bản rời rạc chỉ cần ma trận Vandermonde khả nghịch; bản liên tục chỉ cần chuẩn Hilbert--Schmidt (Hilbert--Schmidt norm) của một toán tử.\\
+\addlinespace
+Vai trò & Chỉ ra điều \emph{không thể} (Heisenberg, Gabor). & Chỉ ra điều \emph{có thể}: mỗi nguyên lý bất định cho ngay một kết quả khôi phục.\\
+\addlinespace
+Hiện tượng khôi phục & Phát hiện riêng lẻ: Logan \cite{Logan65} khử hoàn toàn nhiễu xung (impulsive noise) khỏi tín hiệu giới hạn dải (band-limited signal) bằng chuẩn $L^1$; các nhà địa vật lý khôi phục tín hiệu băng rộng từ dữ liệu băng hẹp nhờ tín hiệu thưa (sparse signal), được Santosa và Symes \cite{SS86} chứng minh. & Giải thích chung qua nguyên lý bất định, kể cả những trường hợp nguyên lý cổ điển không áp dụng được. Theo chính các tác giả (Mục~8), đây là đóng góp thật sự của bài báo.\\
+\bottomrule
+\end{xltabular}}
+
+\subsection{Cấu trúc bài báo}\label{sec:sodo}
+
+Phần chính của bài báo (Mục~2 đến Mục~7) được tóm tắt trong Hình~\ref{fig:sodo}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!55,rounded corners=3pt,align=left,text width=5.6cm,
+              minimum height=2.1cm,inner sep=4pt,fill=white,anchor=north west},
+  main/.style={box,draw=cblue,very thick,fill=cblue!7},
+  note/.style={box,draw=black!40,dashed,font=\scriptsize},
+  ex/.style={font=\scriptsize},
+  arr/.style={-{Stealth[length=2mm]},draw=black!60,thick},
+  lab/.style={font=\scriptsize,align=center,fill=white,inner sep=1pt}
+]
+\def\xr{9.95}
+% tiêu đề cột
+\node[anchor=south west,align=left,inner sep=0pt] at (0,0.15)
+  {\textbf{NGUYÊN LÝ BẤT ĐỊNH}\\{\scriptsize\itshape $f$ và $\hat f$ không thể cùng tập trung}};
+\node[anchor=south west,align=left,inner sep=0pt] at (\xr,0.15)
+  {\textbf{KẾT QUẢ KHÔI PHỤC}\\{\scriptsize\itshape phần thiếu vẫn xác định được tín hiệu}};
+\node[anchor=south,font=\scriptsize\itshape,inner sep=0pt] at (8.1,0.15) {điều kiện};
+% hàng 1: rời rạc
+\node[box] (d1) at (0,0) {\textbf{§2 · Định lý 1} (rời rạc)\\ $N_t\,N_w\ge N$\\[1pt]
+  {\scriptsize Dãy dài $N$ có $N_t$ phần tử $\neq0$ thì phổ rời rạc có $N_w$ phần tử $\neq0$. Chứng minh: ma trận Vandermonde khả nghịch.}};
+\node[box] (d5) at (\xr,0) {\textbf{§5 · Định lý 5, 6}\\ Tín hiệu thưa, mất $N_w$ tần số\\[1pt]
+  {\scriptsize Tín hiệu băng rộng chỉ đo được ở dải hẹp: khôi phục \emph{duy nhất} (Định lý 5) và \emph{ổn định} (Định lý 6).}};
+% hàng 2: liên tục (trọng tâm)
+\node[box] (d2) at (0,-2.35) {\textbf{§3 · Định lý 2, 3} (liên tục)\\ $\WT\ge(1-\varepsilon_T-\varepsilon_W)^2$\\[1pt]
+  {\scriptsize Then chốt (Bổ đề 2): $\norm{\PW\PT}\le\norm{\PW\PT}_\HS=\sqrt{\WT}$. Định lý 3 là bản rời rạc.}};
+\node[main] (d4) at (\xr,-2.35) {\textbf{§4 · Định lý 4} \hfill{\scriptsize\color{cblue}trọng tâm Phần 2}\\ Điền đoạn mất của tín hiệu giới hạn dải\\[1pt]
+  {\scriptsize $\norm{s-Qr}\le C\norm{n}$; tính $Qr$ bằng chiếu luân phiên (alternating projection).}};
+% hàng 3: L1
+\node[box] (d7) at (0,-4.85) {\textbf{§6.1 · Định lý 7} (chuẩn $L^1$)\\ $\mu_0(W,T)\le\WT$\\[1pt]
+  {\scriptsize Hàm giới hạn dải không dồn được quá tỉ lệ $\WT$ chuẩn $L^1$ của nó vào $T$.}};
+\node[box] (d8) at (\xr,-4.85) {\textbf{§6.2 · Định lý 8} (hiện tượng Logan)\\ Khử nhiễu tuỳ ý trên tập $T$ chưa biết\\[1pt]
+  {\scriptsize Khôi phục \emph{chính xác} bằng xấp xỉ theo chuẩn $L^1$; phương pháp $L^2$ không làm được.}};
+% hàng 4
+\node[note] (msg) at (0,-7.4) {Điều kiện bảo đảm không có tín hiệu nào của lớp đang xét ``trốn'' được trọn trong phần bị mất. Khi đó dữ liệu còn lại xác định duy nhất tín hiệu, và thường là ổn định.};
+\node[box] (d9) at (\xr,-7.4) {\textbf{§6.3 · Định lý 9}\\ Tín hiệu thưa: cực tiểu chuẩn $\ell^1$\\[1pt]
+  {\scriptsize Đổi vai: coi tín hiệu thưa là ``nhiễu''. Khôi phục chính xác; giải bằng quy hoạch tuyến tính (linear programming).}};
+% §7
+\node[box,fill=black!5,text width=15.5cm,minimum height=0pt] (s7) at (0,-9.85)
+   {\textbf{§7 · Độ sắc (sharpness)} (Định lý 10, 11; Giả thuyết 1--3). Các chặn gần như chặt khi $T$ là \emph{một khoảng}, nhưng rất lỏng khi $T$ gồm nhiều mẩu mỏng, cách đều hoặc ngẫu nhiên; khi đó khôi phục được nhiều hơn mức các định lý bảo đảm (kiểm chứng ở Phần~\ref{sec:p3}).};
+% mũi tên
+\draw[arr] (d1.east) -- node[lab,above]{$2N_tN_w<N$} (d1.east -| d5.west);
+\draw[arr,draw=cblue,very thick] (d2.east) -- node[lab,above]{$\WT<1$} (d2.east -| d4.west);
+\draw[arr] (d7.east) -- node[lab,above]{$\WT<\tfrac12$} (d7.east -| d8.west);
+\draw[arr] (d8.south) -- node[lab,right]{bản rời rạc} (d9.north);
+\end{tikzpicture}
+\caption{Cấu trúc bài báo.}
+\label{fig:sodo}
+\end{figure}
+
+\subsection{Ý nghĩa}
+
+Trong các kết quả trên, Định lý~4 có thuật toán đơn giản nhất (chỉ gồm lọc tần số và thay giá trị) và áp dụng trực tiếp được cho âm thanh, nên tiểu luận chọn Mục~4 để phân tích và thử nghiệm. Bảng~\ref{tab:ynghia} tóm tắt ý nghĩa của bài báo.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Ý nghĩa của bài báo về lý thuyết và ứng dụng.}
+\label{tab:ynghia}
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+\textbf{Lý thuyết} & \textbf{Ứng dụng}\\
+\midrule
+\cellitems{
+\item Đưa nguyên lý bất định ra khỏi khuôn khổ ``khoảng'', cho tập bất kỳ, với chứng minh sơ cấp; nhờ đó dùng được cho tín hiệu thưa và tín hiệu tập trung trên tập rải rác.
+\item Chỉ ra đại lượng then chốt là chuẩn toán tử $\norm{\PT\PW}$, không phải tích $\WT$.
+} &
+\cellitems{
+\item \emph{Điền dữ liệu bị mất} trong tín hiệu giới hạn dải, như âm thanh mất gói hoặc bị cắt (Mục~4).
+}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+% =====================================================================
+\section{Phân tích thuật toán khôi phục đoạn tín hiệu bị mất}\label{sec:p2}
+
+Câu hỏi của phần này: \emph{vì sao điều kiện $\WT<1$ cho phép điền lại đoạn bị mất, và điền bằng cách nào?} Lập luận của Mục~3 và Mục~4 trong bài báo được trình bày lại thành một chuỗi $17$ bước đánh số liên tục. Mỗi nhóm bước kết thúc bằng một bổ đề, định lý hoặc mệnh đề, và các bước sau dùng lại các kết quả đã có (Mục~\ref{ss:lotrinh}). Nhận xét, phân tích và giới hạn được trình bày sau khi chuỗi chứng minh kết thúc (Mục~\ref{ss:nhanxet} và~\ref{ss:hanche}).
+
+\subsection{Ký hiệu và đặt bài toán}\label{ss:baitoan}
+
+Mọi tín hiệu thuộc $L^2(\R)$; $T$ và $W$ là các tập đo được có độ đo hữu hạn. Bảng~\ref{tab:kyhieu} liệt kê các ký hiệu dùng trong Phần~\ref{sec:p2} và Phần~\ref{sec:p3}.
+
+\begin{table}[H]
+\centering\small
+\caption{Ký hiệu dùng trong Phần~\ref{sec:p2} và Phần~\ref{sec:p3}.}
+\label{tab:kyhieu}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}L@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
+\midrule
+$\norm{f}$ & chuẩn $L^2$: $\norm{f}^2=\int_{\R}\abs{f(t)}^2dt$ là năng lượng của $f$\\
+$\hat f$ & biến đổi Fourier $\hat f(\omega)=\int_{\R}f(t)\,e^{-2\pi i\omega t}\,dt$\\
+$T$, $W$; $\abs{T}$, $\abs{W}$ & tập thời điểm bị mất và dải tần của tín hiệu (đo được, có thể gồm nhiều đoạn); độ đo (tổng độ dài) của chúng\\
+$\one_A$ & hàm chỉ thị của tập $A$\\
+$\PT$ & toán tử giới hạn thời gian (time-limiting operator): $\PT f=\one_T f$, ``xoá'' phần của $f$ nằm ngoài $T$\\
+$\PW$ & toán tử giới hạn tần số (frequency-limiting operator): $(\PW f)(t)=\int_W\hat f(\omega)e^{2\pi i\omega t}d\omega$, bộ lọc lý tưởng chỉ giữ dải $W$\\
+$B_2(W)$ & $\{g\in L^2:\PW g=g\}$, tập các tín hiệu giới hạn dải trong $W$\\
+$\norm{L}$, $\norm{L}_\HS$ & chuẩn toán tử (operator norm) $\norm{L}=\sup_{g\neq0}\norm{Lg}/\norm{g}$; với toán tử tích phân (integral operator) $(Lf)(u)=\int k(u,t)f(t)\,dt$, chuẩn Hilbert--Schmidt (Hilbert--Schmidt norm) $\norm{L}_\HS=\big(\iint\abs{k(u,t)}^2du\,dt\big)^{1/2}$\\
+$q$, $Q$, $C$ & $q=\norm{\PT\PW}$; $Q$ là toán tử khôi phục và $C$ là hệ số ổn định (stability coefficient) trong Định lý~\ref{dl:khoiphuc}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Ba tính chất dùng nhiều lần trong chứng minh.}
+\begin{itemize}
+\item[(T1)] \emph{Parseval} (Parseval's identity): $\norm{\hat f}=\norm{f}$. Nhờ đó tích $\WT$ không có thứ nguyên.
+\item[(T2)] $\PT$ và $\PW$ là các phép chiếu trực giao (orthogonal projection): $\PT^2=\PT$, $\PW^2=\PW$, hai toán tử tự liên hợp (self-adjoint), và $\norm{\PT}=\norm{\PW}=1$.
+\item[(T3)] $\PT f$ và $(\Id-\PT)f$ có giá rời nhau (một hàm triệt tiêu ngoài $T$, hàm kia triệt tiêu trên $T$), nên $\norm{f}^2=\norm{\PT f}^2+\norm{(\Id-\PT)f}^2$.
+\end{itemize}
+
+\begin{dn}[Mục~3 trong \cite{DS89}]\label{dn:taptrung}
+Hàm $f$ được gọi là \emph{$\varepsilon$-tập trung} ($\varepsilon$-concentrated) \emph{trên $T$} nếu có $g$ triệt tiêu ngoài $T$ với $\norm{f-g}\le\varepsilon$. Vì $\PT f$ là hàm triệt tiêu ngoài $T$ gần $f$ nhất, điều này tương đương $\norm{f-\PT f}\le\varepsilon$. Tương tự, $\hat f$ là $\varepsilon$-tập trung trên $W$ khi và chỉ khi $\norm{f-\PW f}\le\varepsilon$ (theo Parseval).
+\end{dn}
+
+\paragraph{Mô hình quan sát.} Bên phát gửi $s\in B_2(W)$. Bên nhận biết $s$ giới hạn dải trong $W$, không quan sát được $s$ trên tập $T$ (một hoặc nhiều đoạn mất), còn ngoài $T$ quan sát được $s$ cộng nhiễu $n$. Không mất tổng quát, giả sử $n=0$ trên $T$:
+\begin{equation}\label{eq:model}
+r(t)=\begin{cases} s(t)+n(t), & t\notin T,\\ 0, & t\in T,\end{cases}
+\qquad\text{tức}\qquad r=(\Id-\PT)s+n .
+\end{equation}
+Mục tiêu: dựng lại $s$ từ $r$, với sai số được kiểm soát bởi độ lớn của nhiễu (Hình~\ref{fig:mohinh}a).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  blk/.style={draw=black!60,rounded corners=2pt,align=center,inner sep=3pt,minimum height=0.95cm,fill=white},
+  sig/.style={align=center,inner sep=2pt},
+  sum/.style={draw=black!60,circle,inner sep=0.5pt,minimum size=0.42cm},
+  arr/.style={-{Stealth[length=1.8mm]},draw=black!65,thick}]
+% (a) mô hình quan sát
+\node[font=\small\bfseries,anchor=west] at (-0.3,1.5) {(a) Mô hình quan sát};
+\node[sig] (s) at (0.35,0) {$s\in B_2(W)$};
+\node[blk,right=0.55cm of s] (cut) {$\Id-\PT$\\[-1pt]{\scriptsize xoá phần trên $T$}};
+\node[sum,right=0.55cm of cut] (p1) {$+$};
+\node[sig,above=0.35cm of p1] (n) {nhiễu $n$ (ngoài $T$)};
+\node[sig,right=0.45cm of p1] (r) {$r$};
+\draw[arr] (s) -- (cut); \draw[arr] (cut) -- (p1); \draw[arr] (n) -- (p1); \draw[arr] (p1) -- (r);
+% (b) vòng lặp
+\node[font=\small\bfseries,anchor=west] at (8.0,1.5) {(b) Một vòng chiếu luân phiên};
+\node[sig] (sp) at (8.45,0) {$s^{(n-1)}$};
+\node[blk,right=0.45cm of sp] (fw) {$\PW$\\[-1pt]{\scriptsize lọc giữ dải $W$}};
+\node[blk,right=0.4cm of fw] (ft) {$\PT$\\[-1pt]{\scriptsize giữ phần trên $T$}};
+\node[sum,right=0.4cm of ft] (p2) {$+$};
+\node[sig,above=0.35cm of p2] (rr) {dữ liệu $r$};
+\node[sig,right=0.35cm of p2] (sn) {$s^{(n)}$};
+\draw[arr] (sp) -- (fw); \draw[arr] (fw) -- (ft); \draw[arr] (ft) -- (p2); \draw[arr] (rr) -- (p2); \draw[arr] (p2) -- (sn);
+\draw[arr,dashed] (sn.south) -- ++(0,-0.55) -| node[pos=0.25,below,font=\scriptsize]{lặp lại: ngoài $T$ luôn giữ $r$, trên $T$ được điền dần} (sp.south);
+\end{tikzpicture}
+\caption{(a) Dữ liệu $r$ thu được từ tín hiệu giới hạn dải $s$. (b) Thuật toán \eqref{eq:iter} (Mệnh đề~\ref{md:hoitu}): mỗi vòng lặp lọc tần số, giữ phần trên $T$, rồi cộng lại dữ liệu đã biết.}
+\label{fig:mohinh}
+\end{figure}
+
+\subsection{Ý tưởng và lộ trình chứng minh}\label{ss:lotrinh}
+
+Bài báo (Mục~4) giải thích bằng trực giác vì sao có thể khôi phục, qua ba câu hỏi:
+\begin{enumerate}[label=(\alph*)]
+\item\label{yt:a} \emph{Điều gì làm khôi phục thất bại?} Giả sử có $h\neq0$ giới hạn dải trong $W$ và nằm trọn trong $T$. Khi đó $s$ và $s+ah$ (với mọi số $a$) cho cùng dữ liệu $r$: không thể phân biệt, và sai lệch $\abs{a}\norm{h}$ lớn tuỳ ý.
+\item\label{yt:b} \emph{Điều gì làm khôi phục mất ổn định?} Có $h$ giới hạn dải \emph{gần như} nằm trọn trong $T$: dữ liệu chỉ chứa một dấu vết rất nhỏ của $h$, nên một nhiễu nhỏ đủ gây sai lệch lớn.
+\item\label{yt:c} \emph{Cần chứng minh gì?} Mọi tín hiệu giới hạn dải đều có một tỉ lệ năng lượng cố định nằm ngoài $T$. Đại lượng đo điều này là $q=\norm{\PT\PW}$; nếu $q<1$ thì toán tử cần nghịch đảo có nghịch đảo bị chặn.
+\end{enumerate}
+Chuỗi chứng minh hiện thực hoá ý tưởng~\ref{yt:c} qua sáu giai đoạn (Hình~\ref{fig:lotrinh}). Bổ đề~\ref{bd:hs} là nơi duy nhất tích $\WT$ xuất hiện; Định lý~\ref{dl:bdinh} là nhánh phụ, giải thích tên gọi ``nguyên lý bất định'' nhưng không cần cho định lý khôi phục.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  res/.style={draw=cblue,very thick,fill=cblue!7,rounded corners=3pt,align=center,text width=3.1cm,minimum height=1.3cm,inner sep=3pt},
+  side/.style={draw=black!45,dashed,fill=black!3,rounded corners=3pt,align=center,text width=3.1cm,minimum height=1.3cm,inner sep=3pt},
+  src/.style={draw=black!50,rounded corners=3pt,align=center,text width=2.4cm,minimum height=1.3cm,inner sep=3pt,fill=white},
+  arr/.style={-{Stealth[length=1.8mm]},draw=black!65,thick},
+  lab/.style={font=\scriptsize\bfseries,inner sep=1.5pt,align=center}]
+\node[src]  (A)  at (1.3,0)    {Định nghĩa $\PT$, $\PW$;\\ (T1)--(T3)};
+\node[res]  (B1) at (5.4,0)    {\textbf{Bổ đề~\ref{bd:hs}}\\ $\norm{\PW\PT}\le\sqrt{\WT}$};
+\node[side] (D1) at (9.85,0)   {\textbf{Định lý~\ref{dl:bdinh}}\\ nguyên lý bất định\\ {\scriptsize(nhánh phụ)}};
+\node[res]  (B2) at (5.4,-2.2) {\textbf{Bổ đề~\ref{bd:q}}\\ $q=\norm{\PT\PW}$\\ $q\le\sqrt{\WT}$};
+\node[res]  (D2) at (9.85,-2.2){\textbf{Định lý~\ref{dl:khoiphuc}}\\ khôi phục ổn định\\ $\norm{s-Qr}\le C\norm{n}$};
+\node[res]  (M1) at (14.3,-2.2){\textbf{Mệnh đề~\ref{md:hoitu}}\\ thuật toán lặp\\ hội tụ về $Qr$};
+\node[src]  (C)  at (1.3,-4.4) {Toán tử $L$\\ với $\norm{L}<1$};
+\node[res]  (B3) at (5.4,-4.4) {\textbf{Bổ đề~\ref{bd:neumann}}\\ chuỗi Neumann};
+\draw[arr] (A)  -- node[lab,above]{Bước\\1--3} (B1);
+\draw[arr] (B1) -- node[lab,above]{Bước\\4--6} (D1);
+\draw[arr] (B1) -- node[lab,right]{Bước 7--9} (B2);
+\draw[arr] (B2) -- node[lab,above]{Bước\\12--14} (D2);
+\draw[arr] (D2) -- node[lab,above]{Bước\\15--17} (M1);
+\draw[arr] (C)  -- node[lab,above]{Bước\\10--11} (B3);
+\draw[arr] (B3.east) -| node[lab,pos=0.75,right]{Bước 13} (D2.south);
+\draw[arr] (B3.east) -| node[lab,pos=0.75,right]{Bước 16} (M1.south);
+\end{tikzpicture}
+\caption{Lộ trình chứng minh. Mỗi mũi tên là một nhóm bước, ghi kèm số thứ tự; khung xanh là các kết quả dẫn tới định lý khôi phục và thuật toán, khung nét đứt là nhánh phụ.}
+\label{fig:lotrinh}
+\end{figure}
+
+\subsection{Chuỗi chứng minh}\label{ss:chungminh}
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 1 (Bước 1--3): chuẩn Hilbert--Schmidt của $\PW\PT$}
+
+\begin{bd}[Bổ đề~2 trong \cite{DS89}]\label{bd:hs}
+$\norm{\PW\PT}_\HS=\sqrt{\WT}$. Do đó $\norm{\PW\PT}\le\sqrt{\WT}$.
+\end{bd}
+
+\begin{proof}
+\buoc{viết $\PW\PT$ thành toán tử tích phân}\label{b:1}
+Với $f\in L^2$, ta có $\PT f=\one_T f$ nên $\widehat{\PT f}(\omega)=\int_T f(t)e^{-2\pi i\omega t}dt$. Áp dụng $\PW$ rồi đổi thứ tự tích phân:
+\begin{equation}\label{eq:36}
+(\PW\PT f)(u)=\int_W\Big(\int_T f(t)\,e^{-2\pi i\omega t}\,dt\Big)e^{2\pi i\omega u}\,d\omega
+=\int_{\R} k(u,t)\,f(t)\,dt,
+\end{equation}
+với nhân (kernel)
+\[
+k(u,t)=\begin{cases}\int_W e^{2\pi i\omega(u-t)}\,d\omega, & t\in T,\\ 0, & t\notin T.\end{cases}
+\]
+Đổi thứ tự được vì hàm dưới dấu tích phân có môđun $\abs{f(t)}$, khả tích trên $W\times T$ (do $\abs{W}<\infty$, và $\int_T\abs f\le\sqrt{\abs T}\,\norm f$ theo bất đẳng thức Cauchy--Schwarz).
+
+\buoc{tính tích phân của $\abs{k}^2$ theo $u$ bằng Parseval}\label{b:2}
+Cố định $t\in T$ và đặt $g_t(u)=k(u,t)=\int_{\R}\one_W(\omega)e^{-2\pi i\omega t}\,e^{2\pi i\omega u}\,d\omega$. Như vậy $g_t$ là hàm có biến đổi Fourier $\hat g_t(\omega)=\one_W(\omega)e^{-2\pi i\omega t}$, có môđun bằng $1$ trên $W$ và bằng $0$ ngoài $W$. Theo (T1):
+\[
+\int_{\R}\abs{k(u,t)}^2\,du=\int_{\R}\abs{\hat g_t(\omega)}^2\,d\omega=\int_W 1\,d\omega=\abs{W}\qquad(t\in T),
+\]
+còn với $t\notin T$ tích phân này bằng $0$.
+
+\buoc{tích phân theo $t$, rồi so sánh hai chuẩn}\label{b:3}
+Theo định nghĩa chuẩn Hilbert--Schmidt và Bước~\ref{b:2}:
+\[
+\norm{\PW\PT}_\HS^2=\int_T\Big(\int_{\R}\abs{k(u,t)}^2du\Big)dt=\int_T\abs{W}\,dt=\abs{T}\abs{W}.
+\]
+Còn lại $\norm{L}\le\norm{L}_\HS$ với mọi toán tử tích phân $L$ có nhân $k$. Theo Cauchy--Schwarz,
+\[
+\abs{(Lf)(u)}^2\le\Big(\int\abs{k(u,t)}^2dt\Big)\norm{f}^2 ;
+\]
+tích phân theo $u$ được $\norm{Lf}^2\le\norm{L}_\HS^2\norm{f}^2$. Áp dụng cho $L=\PW\PT$ ta được $\norm{\PW\PT}\le\sqrt{\WT}$.
+\end{proof}
+
+\noindent Các tác giả nhận xét kết quả này tự nhiên vì theo \eqref{eq:36}, $\PW\PT$ là tích phân của một nhân có môđun bằng $1$ trên một tập có độ đo $\WT$ \cite{DS89}.
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 2 (Bước 4--6): nguyên lý bất định, dùng Bổ đề~\ref{bd:hs}}
+
+\begin{dl}[Nguyên lý bất định; Định lý~2 trong \cite{DS89}]\label{dl:bdinh}
+Nếu $\norm{f}=1$, $f$ là $\varepsilon_T$-tập trung trên $T$ và $\hat f$ là $\varepsilon_W$-tập trung trên $W$, thì $\WT\ge(1-\varepsilon_T-\varepsilon_W)^2$.
+\end{dl}
+
+\begin{proof}
+\buoc{$f$ gần như không đổi khi tác động $\PW\PT$}\label{b:4}
+Tách $f-\PW\PT f=(f-\PW f)+\PW(f-\PT f)$. Theo bất đẳng thức tam giác, (T2) và Định nghĩa~\ref{dn:taptrung}:
+\begin{equation}\label{eq:32}
+\norm{f-\PW\PT f}\le\norm{f-\PW f}+\norm{\PW}\,\norm{f-\PT f}\le\varepsilon_W+\varepsilon_T .
+\end{equation}
+
+\buoc{chặn dưới cho chuẩn toán tử}\label{b:5}
+Từ \eqref{eq:32} và $\norm{f}=1$: $\norm{\PW\PT f}\ge\norm{f}-\norm{f-\PW\PT f}\ge1-\varepsilon_T-\varepsilon_W$. Vì $\norm{f}=1$ nên
+\begin{equation}\label{eq:34}
+\norm{\PW\PT}\ \ge\ 1-\varepsilon_T-\varepsilon_W .
+\end{equation}
+
+\buoc{dùng Bổ đề~\ref{bd:hs} để kẹp $\norm{\PW\PT}$}\label{b:6}
+Ghép \eqref{eq:34} với Bổ đề~\ref{bd:hs}: $1-\varepsilon_T-\varepsilon_W\le\norm{\PW\PT}\le\sqrt{\WT}$. Nếu $1-\varepsilon_T-\varepsilon_W\le0$ thì kết luận hiển nhiên; ngược lại bình phương hai vế ta được $\WT\ge(1-\varepsilon_T-\varepsilon_W)^2$.
+\end{proof}
+
+\noindent Với $\varepsilon_T=\varepsilon_W=0$, Định lý~\ref{dl:bdinh} cho $\WT\ge1$: không hàm nào vừa nằm trọn trong $T$ vừa có phổ nằm trọn trong $W$ khi $\WT<1$. Điều kiện này là $(1.2)$ trong \cite{DS89}, tổng quát hoá $\Delta t\cdot\Delta\omega\ge1$ từ khoảng sang tập đo được bất kỳ.
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 3 (Bước 7--9): mức tập trung của tín hiệu giới hạn dải trên $T$, dùng Bổ đề~\ref{bd:hs}}
+
+\begin{bd}[(3.7), (3.8) trong \cite{DS89}]\label{bd:q}
+Đặt $q=\norm{\PT\PW}$. Khi đó:
+\begin{enumerate}[label=(\alph*)]
+\item\label{q:a} $q=\norm{\PW\PT}\le\sqrt{\WT}$;
+\item\label{q:b} $q=\displaystyle\sup_{g\in B_2(W),\,g\neq0}\frac{\norm{\PT g}}{\norm{g}}$;
+\item\label{q:c} với mọi $g\in B_2(W)$: $\norm{\PT g}^2\le q^2\norm{g}^2$ và $\norm{(\Id-\PT)g}^2\ge(1-q^2)\norm{g}^2$.
+\end{enumerate}
+\end{bd}
+
+\begin{proof}
+\buoc{đổi thứ tự hai phép chiếu, dùng Bổ đề~\ref{bd:hs}}\label{b:7}
+Theo (T2), $(\PW\PT)^*=\PT^*\PW^*=\PT\PW$, và một toán tử cùng chuẩn với toán tử liên hợp (adjoint operator) của nó. Vậy $q=\norm{\PT\PW}=\norm{\PW\PT}\le\sqrt{\WT}$ theo Bổ đề~\ref{bd:hs}. Đây là~\ref{q:a}.
+
+\buoc{chỉ cần xét tín hiệu giới hạn dải}\label{b:8}
+Nếu $g\in B_2(W)$, $g\ne0$, thì $\PT\PW g=\PT g$, nên $\norm{\PT g}/\norm{g}\le q$. Ngược lại, lấy $f$ bất kỳ với $\PW f\neq0$ và đặt $g=\PW f$. Theo (T2), $\PW g=g$ nên $g\in B_2(W)$, và $\norm{g}\le\norm{f}$, do đó
+\[
+\frac{\norm{\PT\PW f}}{\norm{f}}\le\frac{\norm{\PT g}}{\norm{g}};
+\]
+nếu $\PW f=0$ thì vế trái bằng $0$. Lấy cận trên đúng (supremum) theo $f$ được $q\le\sup_{g}\norm{\PT g}/\norm{g}$. Hai chiều cho~\ref{q:b}.
+
+\buoc{chia năng lượng của $g$ thành phần trong và ngoài $T$}\label{b:9}
+Bất đẳng thức thứ nhất của~\ref{q:c} là~\ref{q:b} viết lại. Kết hợp với (T3): $\norm{(\Id-\PT)g}^2=\norm{g}^2-\norm{\PT g}^2\ge(1-q^2)\norm{g}^2$.
+\end{proof}
+
+\begin{itemize}
+\item Theo~\ref{q:b}, $q^2$ là \emph{tỉ lệ năng lượng lớn nhất mà một tín hiệu giới hạn dải trong $W$ dồn được vào $T$}. Ví dụ $\WT=\tfrac12$ thì không tín hiệu giới hạn dải nào có quá $50\%$ năng lượng trong $T$.
+\item Khi $\WT<1$, theo~\ref{q:a} và~\ref{q:c}, mọi $g\in B_2(W)$ khác $0$ có ít nhất tỉ lệ $1-\WT>0$ năng lượng nằm ngoài $T$, tức trong vùng có dữ liệu. Không có $h$ nào nằm trọn trong $T$ (loại trừ~\ref{yt:a}) hay gần như nằm trọn trong $T$ (loại trừ~\ref{yt:b}).
+\item Các tác giả coi mọi chặn dạng $q\le c<1$ là một biểu hiện của nguyên lý bất định; phát biểu thường dùng $\WT$, nhưng đại lượng thật sự quan trọng là $q$.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 4 (Bước 10--11): chuỗi Neumann}
+
+\begin{bd}[(4.3) trong \cite{DS89}]\label{bd:neumann}
+Cho $L$ là toán tử tuyến tính bị chặn trên $L^2$ với $\norm{L}<1$. Khi đó $\Id-L$ khả nghịch,
+\[
+(\Id-L)^{-1}=\sum_{k=0}^{\infty}L^k\quad\text{(hội tụ theo chuẩn toán tử)},\qquad \norm{(\Id-L)^{-1}}\le\frac{1}{1-\norm{L}} .
+\]
+\end{bd}
+
+\begin{proof}
+\buoc{chuỗi hội tụ}\label{b:10}
+Vì chuẩn toán tử có tính chất $\norm{AB}\le\norm{A}\norm{B}$ nên $\norm{L^k}\le\norm{L}^k$. Với tổng riêng $S_n=\sum_{k=0}^nL^k$ và $m>n$: $\norm{S_m-S_n}\le\sum_{k=n+1}^m\norm{L}^k\to0$, nên $(S_n)$ là dãy Cauchy. Không gian các toán tử bị chặn trên $L^2$ là đầy đủ, nên $S_n\to S$, và $\norm{S}\le\sum_{k\ge0}\norm{L}^k=(1-\norm{L})^{-1}$.
+
+\buoc{giới hạn $S$ là nghịch đảo của $\Id-L$}\label{b:11}
+Rút gọn tổng: $(\Id-L)S_n=S_n(\Id-L)=\Id-L^{n+1}$, với $\norm{L^{n+1}}\le\norm{L}^{n+1}\to0$. Cho $n\to\infty$: $(\Id-L)S=S(\Id-L)=\Id$.
+\end{proof}
+
+\noindent Đây là bản toán tử của tổng cấp số nhân $\frac1{1-a}=1+a+a^2+\cdots$ khi $\abs a<1$.
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 5 (Bước 12--14): định lý khôi phục ổn định, dùng Bổ đề~\ref{bd:q} và Bổ đề~\ref{bd:neumann}}
+
+\begin{dl}[Khôi phục ổn định; Định lý~4 trong \cite{DS89}]\label{dl:khoiphuc}
+Nếu $W$ và $T$ là các tập đo được bất kỳ với $\WT<1$ thì $s$ có thể được khôi phục ổn định (stable recovery) từ $r$: tồn tại toán tử tuyến tính $Q$ và hằng số $C$ sao cho
+\begin{equation}\label{eq:42}
+\norm{s-Qr}\ \le\ C\,\norm{n}
+\end{equation}
+với mọi $s$, $r$, $n$ thoả \eqref{eq:model}. Hệ số ổn định $C$ không vượt quá $\big(1-\sqrt{\WT}\big)^{-1}$.
+\end{dl}
+
+\begin{proof}
+\buoc{đưa giả thiết ``giới hạn dải'' vào toán tử}\label{b:12}
+Vì $s\in B_2(W)$ nên $s=\PW s$, suy ra $\PT s=\PT\PW s$ và $(\Id-\PT)s=(\Id-\PT\PW)s$. Thay vào \eqref{eq:model}:
+\begin{equation}\label{eq:opeq}
+r=(\Id-\PT\PW)\,s+n .
+\end{equation}
+Bài toán quy về nghịch đảo toán tử $\Id-\PT\PW$.
+
+\buoc{dùng Bổ đề~\ref{bd:q} và Bổ đề~\ref{bd:neumann}: toán tử khả nghịch}\label{b:13}
+Theo Bổ đề~\ref{bd:q}\ref{q:a}, $q=\norm{\PT\PW}\le\sqrt{\WT}<1$. Áp dụng Bổ đề~\ref{bd:neumann} với $L=\PT\PW$:
+\begin{equation}\label{eq:43}
+Q:=(\Id-\PT\PW)^{-1}=\sum_{k=0}^{\infty}(\PT\PW)^k,\qquad
+\norm{Q}\le\frac{1}{1-q}\le\frac{1}{1-\sqrt{\WT}} .
+\end{equation}
+
+\buoc{đánh giá sai số}\label{b:14}
+Tác động $Q$ lên hai vế \eqref{eq:opeq}: $Qr=s+Qn$, tức $s-Qr=-Qn$. Theo \eqref{eq:43},
+\[
+\norm{s-Qr}=\norm{Qn}\le\norm{Q}\,\norm{n}\le\frac{\norm{n}}{1-q}\le\frac{\norm{n}}{1-\sqrt{\WT}} ,
+\]
+tức \eqref{eq:42} đúng với $C=\norm{Q}$.
+\end{proof}
+
+\noindent Khi không có nhiễu ($n=0$), Bước~\ref{b:14} cho $Qr=s$: tín hiệu được khôi phục chính xác, và duy nhất (hai tín hiệu $s_1,s_2\in B_2(W)$ cho cùng $r$ thì $s_1=Qr=s_2$).
+
+% ---------------------------------------------------------------------
+\subsubsection*{Giai đoạn 6 (Bước 15--17): thuật toán chiếu luân phiên, dùng Bổ đề~\ref{bd:neumann} và Định lý~\ref{dl:khoiphuc}}
+
+Chứng minh Định lý~\ref{dl:khoiphuc} không chỉ khẳng định $Q$ tồn tại mà còn cho cách tính $Qr$: lấy tổng riêng của chuỗi Neumann \eqref{eq:43}.
+
+\begin{md}[thuật toán (4.4) trong \cite{DS89}]\label{md:hoitu}
+Giả sử $q=\norm{\PT\PW}<1$. Xét dãy
+\begin{equation}\label{eq:iter}
+s^{(0)}=r,\qquad s^{(n)}=r+\PT\PW\,s^{(n-1)},\quad n=1,2,\ldots
+\end{equation}
+\begin{enumerate}[label=(\alph*)]
+\item\label{m:a} $s^{(n)}=\sum_{k=0}^{n}(\PT\PW)^k r$, và $s^{(n)}=r$ ngoài $T$ với mọi $n$.
+\item\label{m:b} $\norm{s^{(n)}-Qr}\le\dfrac{q^{n+1}}{1-q}\,\norm{r}$; do đó $s^{(n)}$ hội tụ theo cấp số nhân về $Qr$, là điểm bất động (fixed point) $s^*=r+\PT\PW s^*$.
+\item\label{m:c} Sai số so với tín hiệu thật: $\norm{s-s^{(n)}}\le\dfrac{\norm{n}+q^{n+1}\norm{r}}{1-q}$.
+\end{enumerate}
+\end{md}
+
+\begin{proof}
+\buoc{quy nạp: mỗi vòng lặp cộng thêm một số hạng của chuỗi}\label{b:15}
+Với $n=0$ công thức~\ref{m:a} hiển nhiên. Giả sử $s^{(n-1)}=\sum_{k=0}^{n-1}(\PT\PW)^kr$; thay vào \eqref{eq:iter}:
+\[
+s^{(n)}=r+\sum_{k=1}^{n}(\PT\PW)^kr=\sum_{k=0}^{n}(\PT\PW)^kr .
+\] Ngoài ra $\PT\PW s^{(n-1)}=\one_T\cdot\PW s^{(n-1)}$ bằng $0$ ngoài $T$, nên $s^{(n)}=r$ ngoài $T$.
+
+\buoc{dùng Bổ đề~\ref{bd:neumann}: hội tụ theo cấp số nhân}\label{b:16}
+Theo Bổ đề~\ref{bd:neumann} với $L=\PT\PW$, $Qr=\sum_{k\ge0}(\PT\PW)^kr$. Trừ cho~\ref{m:a}:
+\[
+\norm{s^{(n)}-Qr}=\Big\|\sum_{k>n}(\PT\PW)^kr\Big\|\le\sum_{k>n}q^k\norm{r}=\frac{q^{n+1}}{1-q}\norm{r}.
+\]
+Điểm bất động: từ $(\Id-\PT\PW)Qr=r$ suy ra $Qr=r+\PT\PW\,Qr$. Đây là~\ref{m:b}.
+
+\buoc{dùng Định lý~\ref{dl:khoiphuc}: sai số tổng}\label{b:17}
+Bước~\ref{b:12}--\ref{b:14} chỉ dùng $q<1$, nên $\norm{s-Qr}\le\norm{n}/(1-q)$. Theo bất đẳng thức tam giác và~\ref{m:b}:
+\[
+\norm{s-s^{(n)}}\le\norm{s-Qr}+\norm{Qr-s^{(n)}}\le\frac{\norm{n}+q^{n+1}\norm{r}}{1-q} .\qedhere
+\]
+\end{proof}
+
+\noindent Phần~\ref{m:a} và~\ref{m:b} là nội dung Mục~4 của bài báo; phần~\ref{m:c} là hệ quả trực tiếp do tiểu luận rút ra để đọc kết quả thử nghiệm ở Phần~\ref{sec:p3}. Sai số gồm hai phần: phần do nhiễu, $\norm{n}/(1-q)$, không giảm khi lặp thêm; và phần do dừng sớm, giảm theo $q^{n}$.
+
+% =====================================================================
+\subsection{Nhận xét và phân tích}\label{ss:nhanxet}
+
+\paragraph{Nhìn lại chuỗi chứng minh.} Toàn bộ kết quả khôi phục dựa trên một bất đẳng thức, $q=\norm{\PT\PW}\le\sqrt{\WT}<1$ (Bổ đề~\ref{bd:q}), và bất đẳng thức này đóng hai vai trò:
+\begin{itemize}
+\item \emph{Tồn tại và ổn định} (Bước~\ref{b:13}, \ref{b:14}): chuỗi Neumann hội tụ, $Q$ tồn tại và khuếch đại nhiễu không quá $C\le(1-q)^{-1}$.
+\item \emph{Tốc độ thuật toán} (Bước~\ref{b:16}): sai số giảm theo $q^n$.
+\end{itemize}
+Do đó $q$ càng nhỏ thì hội tụ càng nhanh và nhiễu càng ít bị khuếch đại; $q$ gần $1$ thì cả hai xấu đi rõ rệt. Đó là ý nghĩa cụ thể của câu ``nguyên lý bất định mở khoá định lý khôi phục''.
+
+\paragraph{Mỗi vòng lặp làm gì.} Theo Hình~\ref{fig:mohinh}b và Mệnh đề~\ref{md:hoitu}\ref{m:a}: lọc giữ dải $W$, giữ phần trên $T$, cộng vào dữ liệu $r$. Ngoài $T$ luôn có $s^{(n)}=r$; trên $T$ các giá trị bị mất được điền dần. Thuật toán lần lượt áp dụng hai phép chiếu $\PW$, $\PT$, nên là một phương pháp chiếu luân phiên (alternating projection). Các thuật toán dạng này đã được dùng trước đó, tiêu biểu là Landau và Miranker \cite{LM61}, Gerchberg \cite{Ger74}, Papoulis \cite{Pap75}; Định lý~\ref{dl:khoiphuc} cho thấy chúng hoạt động được là nhờ nguyên lý bất định.
+
+\paragraph{Vì sao cần nguyên lý bất định tổng quát.} Nguyên lý bất định cổ điển chỉ giúp được khi cả $W$ lẫn tập mất $T$ đều là \emph{một khoảng}. Bổ đề~\ref{bd:hs} đúng với mọi tập đo được, nên Định lý~\ref{dl:khoiphuc} cho phép $T$ gồm nhiều đoạn mất rời nhau và $W$ gồm nhiều dải tần.
+
+\begin{nx}[Phiên bản rời rạc, dùng cho thử nghiệm]\label{nx:roirac}
+Bảng~\ref{tab:roirac_lientuc} đặt hai phiên bản cạnh nhau; $17$ bước chứng minh giữ nguyên, chỉ thay độ đo và chuẩn.
+\end{nx}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Các kết quả của Phần~\ref{sec:p2} ở dạng liên tục và dạng rời rạc.}
+\label{tab:roirac_lientuc}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}LL@{}}
+\toprule
+ & \textbf{Liên tục} & \textbf{Rời rạc (tín hiệu số $N$ mẫu)}\\
+\midrule
+$\PT$ & nhân với $\one_T$ & giữ $N_t$ mẫu thuộc $T$\\
+$\PW$ & lọc lý tưởng giữ dải $W$ & giữ $N_w$ hệ số của biến đổi Fourier rời rạc (DFT, discrete Fourier transform), tính bằng biến đổi Fourier nhanh (FFT, fast Fourier transform)\\
+Bổ đề~\ref{bd:hs} & $\norm{\PW\PT}_\HS^2=\WT$ & chuẩn Frobenius (Frobenius norm): $\norm{\PW\PT}_F^2=N_tN_w/N$ (mục 7.2 trong \cite{DS89})\\
+Điều kiện & $\WT<1$ & $\rho:=N_tN_w/N<1$\\
+Hệ số ổn định & $C\le(1-\sqrt{\WT})^{-1}$ & $C\le(1-\sqrt{\rho})^{-1}$\\
+Thuật toán & \eqref{eq:iter} & \eqref{eq:iter}, giữ nguyên\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\subsection{Giới hạn của Định lý~\ref{dl:khoiphuc}}\label{ss:hanche}
+
+\begin{nx}[Độ chặt của điều kiện; mục 7 trong \cite{DS89}]\label{nx:dosac}
+Bước~\ref{b:12}--\ref{b:14} chỉ dùng $q<1$, với $C\le(1-q)^{-1}$; $\WT$ chỉ là chặn trên của $q^2$ (Bổ đề~\ref{bd:q}\ref{q:a}). Các tác giả viết: điều thật sự được chứng minh là chỉ cần $\norm{\PW\PT}<1$. Mức chặt của chặn $q^2\le\WT$ phụ thuộc hình dạng của $T$:
+\begin{itemize}
+\item \emph{$T$, $W$ là khoảng}: chặn khá sát. Bản rời rạc với $N_tN_w/N\approx1$ có $q^2\approx0{,}76$ đến $0{,}84$ (Bảng~2 trong \cite{DS89}), nên $N_tN_w<N$ gần như là giới hạn thực tế. Các tác giả đặt giả thuyết: với $\WT$ cố định, $q$ lớn nhất khi $T$ là một khoảng (Giả thuyết~1 trong \cite{DS89}).
+\item \emph{$T$ gồm nhiều mẩu mỏng cách xa nhau}: $q$ có thể gần $0$ dù $\WT$ rất lớn (Định lý~10 trong \cite{DS89}); khi đó vẫn khôi phục ổn định với $\WT\gg1$, hệ số $C$ gần $1$. Với $T$ chọn ngẫu nhiên, thử nghiệm số của các tác giả cho thấy $q^2<0{,}8$ khá thường xuyên dù $N_tN_w=8N$ (Hình~1 và Giả thuyết~3 trong \cite{DS89}).
+\end{itemize}
+Ngược lại, khi $T$, $W$ đều là khoảng, Định lý~\ref{dl:bdinh} kém sắc hơn kết quả cổ điển của Landau, Pollak và Slepian \cite{SP61,LP61} (mục 9 trong \cite{DS89}): cái giá của tính tổng quát.
+\end{nx}
+
+\begin{nx}[Cần biết trước $T$ và nhiễu phải nhỏ; mục 6 trong \cite{DS89}]\label{nx:biettruocT}
+Định lý~\ref{dl:khoiphuc} đòi hỏi biết trước $T$ (để dựng $\PT$) và nhiễu $n$ nhỏ, vì sai số tỉ lệ với $\norm{n}$. Với nhiễu biên độ tuỳ ý trên một tập chưa biết, phương pháp tuyến tính $Qr$ không dùng được; cần khôi phục theo chuẩn $L^1$, với điều kiện chặt hơn $\WT<\tfrac12$.
+\end{nx}
+
+\begin{nx}[Duy nhất và ổn định; mục 8, 9 trong \cite{DS89}]\label{nx:ondinh}
+Trước đó (Matolcsi và Szűcs; Amrein và Berthier; Benedicks) đã biết: khi $T$, $W$ có độ đo hữu hạn, không có hàm khác $0$ nào nằm trọn trong $T$ mà phổ nằm trọn trong $W$. Kết quả đó chỉ cho khôi phục \emph{duy nhất} khi không có nhiễu (ví dụ bằng thác triển giải tích); Định lý~\ref{dl:khoiphuc} cho thêm đánh giá sai số \eqref{eq:42} khi có nhiễu. Hai tính chất này khác nhau: nghiệm vẫn có thể duy nhất khi $q$ rất gần $1$, nhưng khi đó $C$ rất lớn và thuật toán rất chậm (Mệnh đề~\ref{md:hoitu}\ref{m:c}). Các tác giả nhắc rằng thực tế thường làm được nhiều hơn mức các bất đẳng thức đơn giản bảo đảm.
+\end{nx}
+
+\begin{nx}[Tín hiệu thực không giới hạn dải chính xác]\label{nx:ngoaidai}
+Nhận xét này do tiểu luận rút ra từ chuỗi chứng minh. Bước~\ref{b:12} dùng $s=\PW s$ một cách chính xác. Một bản ghi thật $x$ có dạng $x=s+e$ với $s=\PW x$ và $e$ là phần ngoài dải. Khi đó $r=(\Id-\PT)s+n$ với $n=(\Id-\PT)e$, nên theo Định lý~\ref{dl:khoiphuc}, $Qr$ xấp xỉ $s$ với sai số không quá $C\norm{e}$. Tuy nhiên trên $T$ giá trị thật là $s+e$, nên phần $\PT e$ không lấy lại được bằng bất kỳ số vòng lặp nào. Chất lượng khôi phục bản ghi gốc vì vậy bị chặn bởi tỉ trọng năng lượng ngoài dải trên $T$.
+\end{nx}
+
+% =====================================================================
+\section{Thử nghiệm thuật toán với dữ liệu âm thanh}\label{sec:p3}
+
+\subsection{Thiết lập}
+
+\paragraph{Dữ liệu và các trường hợp.} Hai bản ghi tiếng sáo từ bộ Good-sounds \cite{GS15}, tần số lấy mẫu $48$~kHz, đơn kênh. Dải tần $W$ chọn sao cho $N/N_w\approx7{,}95$, nên theo điều kiện $N_tN_w<N$ một đoạn gồm các mẫu mất kề nhau chỉ được dài tối đa $7$ mẫu. Mỗi đầu vào là tổ hợp của các lựa chọn trong Bảng~\ref{tab:bienthe}: với mỗi bản ghi có $2\times2\times2=8$ đầu vào, tổng cộng $16$.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Dữ liệu và ba yếu tố tạo nên các đầu vào thử nghiệm. Mỗi đầu vào gồm một bản ghi và một lựa chọn cho mỗi yếu tố; mọi lựa chọn đều áp dụng cho cả hai bản ghi, nên có $2\times(2\times2\times2)=16$ đầu vào.}
+\label{tab:bienthe}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}LL@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Dữ liệu: hai bản ghi}}\\
+\midrule
+ & \textbf{Test 1}: một nốt D5 ngân dài & \textbf{Test 2}: gam Rê thứ, chuỗi nốt có quãng nghỉ\\
+Độ dài & $N=225\,280$ mẫu ($4{,}69$~s) & $N=409\,600$ mẫu ($8{,}53$~s)\\
+Dải tần $W$ & $\abs{f}\le3019$~Hz, $N_w=28\,335$ & $\abs{f}\le3019$~Hz, $N_w=51\,521$\\
+Năng lượng ngoài $W$ & $0{,}46\%$ & $0{,}039\%$\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Ba yếu tố, mỗi yếu tố có hai lựa chọn (dùng cho cả Test 1 và Test 2)}}\\
+\midrule
+\textbf{Yếu tố} & \textbf{Lựa chọn thứ nhất} & \textbf{Lựa chọn thứ hai}\\
+\addlinespace[2pt]
+Số mẫu mất $N_t$ & \textbf{trong ngưỡng (within)}: $N_t=5$ ($0{,}1$~ms), $\rho=0{,}629<1$, thoả điều kiện Định lý~\ref{dl:khoiphuc} & \textbf{vượt ngưỡng (beyond)}: $N_t=48$ ($1$~ms), $\rho=6{,}04>1$, vi phạm điều kiện\\
+\addlinespace
+Hình dạng tập mất $T$ & \textbf{mất liền (contiguous)}: các mẫu mất liền nhau thành một đoạn, vị trí chọn ngẫu nhiên & \textbf{mất rải rác (scattered)}: các mẫu mất đơn lẻ, vị trí chọn ngẫu nhiên, cách nhau ít nhất $38$ mẫu (Test~1) hoặc $154$ mẫu (Test~2)\\
+\addlinespace
+Loại tín hiệu & \textbf{đã lọc (filtered)}: lọc về $W$, nên $s\in B_2(W)$ và $n\approx0$ & \textbf{chưa lọc (unfiltered)}: bản gốc; phần ngoài $W$ đóng vai trò nhiễu $n$ trong \eqref{eq:model}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Cài đặt và tiêu chí.}
+\begin{itemize}
+\item \emph{Thuật toán}: đúng công thức \eqref{eq:iter}, viết bằng Python với hai thư viện tính toán số NumPy và SciPy; $\PW$ là bộ lọc lý tưởng, thực hiện bằng biến đổi Fourier nhanh (FFT, fast Fourier transform): chuyển tín hiệu sang miền tần số, đặt bằng $0$ các hệ số ngoài $W$, rồi chuyển ngược lại. Dừng khi $\norm{s^{(n)}-s^{(n-1)}}\le10^{-10}\norm{r}$ hoặc sau $2000$ vòng.
+\item \emph{Đại lượng lý thuyết}: $A$ là ma trận $N_t\times N_t$ của $\PT\PW\PT$; chuẩn thật $q=\norm{\PT\PW}=\sqrt{\lambda_{\max}(A)}$ và hệ số khuếch đại nhiễu thật $C=(1-q)^{-1}$, để so với $\rho$ và chặn $(1-\sqrt\rho)^{-1}$ của Định lý~\ref{dl:khoiphuc}. Điểm bất động $Qr$ được tính thêm bằng cách giải trực tiếp hệ $N_t$ ẩn.
+\item \emph{Tiêu chí}: tỉ số tín hiệu trên nhiễu (SNR, signal-to-noise ratio) trên tập mất, đơn vị decibel (dB): $\snr=20\log_{10}\big(\norm{x|_T}/\norm{x|_T-\hat s|_T}\big)$, với $x$ là tín hiệu thật, $\hat s$ là kết quả. Cách đọc: điền số $0$ cho $0$~dB (không khôi phục được gì); mỗi $20$~dB tăng thêm ứng với sai số nhỏ đi $10$ lần; trên $100$~dB nghĩa là chỉ còn sai số làm tròn của máy tính; giá trị âm nghĩa là tệ hơn để trống. Mốc so sánh: nội suy tuyến tính (linear interpolation) giữa hai mẫu kề tập mất.
+\end{itemize}
+
+\subsection{Kết quả}
+
+Bảng~\ref{tab:snr} ghi $\snr$ và số vòng lặp của $16$ đầu vào, kèm hai đại lượng lý thuyết $q^2$ và $C$. Hình~\ref{fig:lythuyet} cho phổ trị riêng của $A$ và quá trình hội tụ; Hình~\ref{fig:wave_contig} và~\ref{fig:wave_scat} cho dạng sóng quanh tập mất. Dạng sóng đầy đủ nằm ở Phụ lục~A.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Đại lượng lý thuyết và $\snr$ (dB) trên tập mất. $q^2=\norm{\PT\PW}^2=\lambda_{\max}(A)$ (so với $\rho$); $C=(1-q)^{-1}$, trong ngoặc là chặn $(1-\sqrt\rho)^{-1}$ của Định lý~\ref{dl:khoiphuc}.}
+\label{tab:snr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llccrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Test 1}} & \multicolumn{2}{c}{\textbf{Test 2}}\\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+\textbf{Tập mất} & \textbf{Tín hiệu} & $q^2$ & $C$ & \textcolor{cblue}{\shortstack{chiếu\\luân phiên\\(số vòng lặp)}} & \textcolor{corange}{\shortstack{nội\\suy}} & \textcolor{cblue}{\shortstack{chiếu\\luân phiên\\(số vòng lặp)}} & \textcolor{corange}{\shortstack{nội\\suy}}\\
+\midrule
+contiguous, within & filtered   & \multirow{2}{*}{$0{,}569$} & \multirow{2}{*}{$4{,}07$ ($4{,}83$)} & $143{,}9$ (30) & $17{,}0$ & $114{,}0$ (23) & $13{,}2$\\
+($\rho=0{,}629$)   & unfiltered & & & $11{,}9$ (30) & $28{,}9$ & $2{,}0$ (24) & $1{,}1$\\
+\addlinespace
+contiguous, beyond & filtered   & \multirow{2}{*}{$1-1{,}1\cdot10^{-7}$} & \multirow{2}{*}{$1{,}9\cdot10^{7}$ (---)} & $1{,}0$ (2000) & $-2{,}7$ & $1{,}1$ (2000) & $2{,}0$\\
+($\rho=6{,}04$)    & unfiltered & & & $-1{,}2$ (2000) & $-2{,}8$ & $0{,}9$ (2000) & $2{,}0$\\
+\midrule
+scattered, within  & filtered   & \multirow{2}{*}{$0{,}126$} & \multirow{2}{*}{$1{,}55$ ($4{,}83$)} & $155{,}0$ (10) & $38{,}2$ & $150{,}5$ (10) & $45{,}5$\\
+($\rho=0{,}629$)   & unfiltered & & & $26{,}1$ (10) & $37{,}9$ & $35{,}5$ (10) & $45{,}4$\\
+\addlinespace
+scattered, beyond  & filtered   & \multirow{2}{*}{$0{,}131$ / $0{,}128$} & \multirow{2}{*}{$1{,}57$ / $1{,}56$ (---)} & $150{,}2$ (11) & $37{,}9$ & $150{,}5$ (10) & $39{,}2$\\
+($\rho=6{,}04$)    & unfiltered & & & $22{,}2$ (11) & $34{,}8$ & $33{,}8$ (10) & $39{,}5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/v2_theory.pdf}
+\caption{Test~1. (a) Trị riêng $\lambda_k$ của $A=\PT\PW\PT$ (giảm dần); đường chấm: $\lambda=\tfrac12$; hai đường scattered gần như trùng nhau ở mức $0{,}126$. (b), (c) Sai số tương đối trên $T$ theo số vòng lặp (thang logarit); đường chấm dọc: mức dừng $2000$ vòng.}
+\label{fig:lythuyet}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth]{figures/v2_wave_contig.pdf}
+\caption{Dạng sóng quanh đoạn mất, contiguous (vùng xám là $T$). Số ở góc mỗi ô là $\snr$ (dB).}
+\label{fig:wave_contig}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth]{figures/v2_wave_scat.pdf}
+\caption{Dạng sóng quanh một mẫu mất, scattered: $\pm10$ mẫu quanh mẫu mất có sai số của chiếu luân phiên ở mức trung vị trong $T$. Số ở góc mỗi ô là $\snr$ (dB) trên cả $T$.}
+\label{fig:wave_scat}
+\end{figure}
+
+\FloatBarrier
+\subsection{Diễn giải kết quả}
+
+Bảng~\ref{tab:tomtat} gom $16$ đầu vào thành năm nhóm có cùng kết luận, theo hai câu hỏi: khôi phục có chính xác không ($\snr$) và có nhanh không (số vòng lặp). Số liệu chi tiết xem Bảng~\ref{tab:snr}. Ba điểm chính:
+
+
+
+
+\begin{itemize}
+\item Khi thoả điều kiện và tín hiệu đúng là giới hạn dải, thuật toán khôi phục chính xác và vượt xa nội suy tuyến tính, đúng như lý thuyết ở Phần~\ref{sec:p2}.
+\item Điều quyết định là \emph{hình dạng} tập mất chứ không chỉ số mẫu mất: cùng $48$ mẫu mất, mất rải rác khôi phục chính xác sau khoảng $10$ vòng, còn mất liền thì thất bại.
+\item Với âm thanh gốc, chất lượng bị giới hạn bởi phần năng lượng ngoài dải $W$; khi đó nội suy tuyến tính đơn giản có thể tốt hơn.
+\end{itemize}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tóm tắt kết quả theo nhóm đầu vào (số liệu gộp cả Test~1 và Test~2).}
+\label{tab:tomtat}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.7cm}L@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Kết quả} & \textbf{Vì sao}\\
+\midrule
+filtered, contiguous, within
+& \textbf{Chính xác, nhanh}: $114$ đến $144$~dB sau $23$ đến $30$ vòng; nội suy chỉ đạt $13$ đến $17$~dB.
+& Thoả điều kiện $\rho<1$ và không có nhiễu: đúng Định lý~\ref{dl:khoiphuc} với $n=0$. Sai số chỉ còn ở mức làm tròn.\\
+\addlinespace
+filtered, contiguous, beyond
+& \textbf{Không khôi phục được}: khoảng $1$~dB sau $2000$ vòng, ngang nội suy; bỏ sót đỉnh hoặc đáy trong đoạn mất (Hình~\ref{fig:wave_contig}).
+& Đoạn mất $1$~ms đủ dài để vài tín hiệu giới hạn dải gần như nằm trọn trong $T$ ($q^2\approx1$), đúng tình huống~\ref{yt:b} ở Mục~\ref{ss:lotrinh}. Nghiệm vẫn duy nhất nhưng theo Mệnh đề~\ref{md:hoitu}\ref{m:b} cần cỡ $10^7$ vòng mới hội tụ.\\
+\addlinespace
+filtered, scattered (cả within và beyond)
+& \textbf{Chính xác, nhanh nhất}: khoảng $150$~dB sau $10$ đến $11$ vòng, kể cả khi $\rho=6{,}04>1$.
+& Các mẫu mất cách xa nhau nên không tín hiệu giới hạn dải nào dồn được năng lượng vào chúng: $q^2\approx0{,}13$ thay vì gần $1$ (Nhận xét~\ref{nx:dosac}).\\
+\addlinespace
+unfiltered, trừ contiguous beyond
+& \textbf{Khá, ổn định}: $2$ đến $36$~dB sau $10$ đến $30$ vòng; phần lớn trường hợp kém nội suy tuyến tính.
+& Thuật toán chỉ dựng lại phần nằm trong dải $W$; phần ngoài $W$ của bản gốc là nhiễu và không lấy lại được (Nhận xét~\ref{nx:ngoaidai}). Test~2 contiguous thấp nhất ($2$~dB) vì đoạn mất rơi vào quãng nghỉ, nơi phần ngoài dải chiếm tỉ trọng lớn.\\
+\addlinespace
+unfiltered, contiguous, beyond
+& \textbf{Không khôi phục được}: quanh $0$~dB khi dừng ở $2000$ vòng; lặp lâu hơn hoặc giải đúng $Qr$ còn tệ hơn (đến $-32$~dB).
+& Hệ số khuếch đại nhiễu $C\approx2\cdot10^7$: phần ngoài dải dù rất nhỏ cũng bị phóng đại mạnh. Nghiệm duy nhất nhưng không ổn định thì không dùng được khi có nhiễu (Nhận xét~\ref{nx:ondinh}).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section*{Kết luận}
+\addcontentsline{toc}{section}{Kết luận}
+
+\begin{itemize}[itemsep=1pt]
+\item Mỗi phiên bản của nguyên lý bất định (rời rạc, liên tục, chuẩn $L^1$) cho một điều kiện đủ để khôi phục tín hiệu (Hình~\ref{fig:sodo}). Định lý khôi phục (Định lý~\ref{dl:khoiphuc}) dựa trên một bất đẳng thức của nguyên lý bất định, $\norm{\PT\PW}\le\sqrt{\WT}<1$ (Bổ đề~\ref{bd:q}), cho cả tính ổn định lẫn thuật toán chiếu luân phiên; chuỗi $17$ bước ở Phần~\ref{sec:p2} chỉ ra cụ thể bất đẳng thức này được dùng ở đâu (Hình~\ref{fig:lotrinh}).
+\item $\WT<1$ chỉ là điều kiện đủ; điều quyết định là $\norm{\PW\PT}$, phụ thuộc hình dạng của tập mất chứ không chỉ kích thước (Nhận xét~\ref{nx:dosac}). Thử nghiệm xác nhận: contiguous within khôi phục chính xác sau khoảng $30$ vòng; contiguous beyond có nghiệm duy nhất nhưng hội tụ quá chậm và khuếch đại nhiễu rất mạnh; scattered beyond ($\rho=6{,}04$ nhưng $q^2\approx0{,}13$) được khôi phục chính xác sau khoảng $10$ vòng.
+\item Với unfiltered (âm thanh gốc), phương pháp ổn định nhưng bị giới hạn bởi phần năng lượng ngoài dải và có thể kém nội suy tuyến tính; phương pháp cũng cần biết trước vị trí bị mất (Nhận xét~\ref{nx:biettruocT}).
+\end{itemize}
+
+\noindent\emph{Hạn chế và hướng mở rộng.} Một nhạc cụ, một dải tần, hai kích thước tập mất, một cách sắp xếp scattered. Có thể đổi dần độ dài và khoảng cách các cụm (cùng $N_t=48$) để xem $\norm{\PW\PT}$ tăng từ $0{,}36$ lên gần $1$, thêm nhiễu nhiều mức, thử phương pháp $L^1$ (Nhận xét~\ref{nx:biettruocT}).
+% =====================================================================
+\clearpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{DS89} D.\,L. Donoho, P.\,B. Stark, \emph{Uncertainty principles and signal recovery}, SIAM Journal on Applied Mathematics, 49(3), 906-931, 1989.
+
+\bibitem{Ger74} R.\,W. Gerchberg, \emph{Super-resolution through error energy reduction}, Optica Acta, 21(9), 709-720, 1974.
+
+\bibitem{LM61} H.\,J. Landau, W.\,L. Miranker, \emph{The recovery of distorted band-limited signals}, Journal of Mathematical Analysis and Applications, 2, 97-104, 1961.
+
+\bibitem{Pap75} A. Papoulis, \emph{A new algorithm in spectral analysis and band-limited extrapolation}, IEEE Transactions on Circuits and Systems, 22(9), 735-742, 1975.
+
+\bibitem{Logan65} B.\,F. Logan, \emph{Properties of high-pass signals}, Luận án tiến sĩ, Columbia University, 1965.
+
+\bibitem{SS86} F. Santosa, W.\,W. Symes, \emph{Linear inversion of band-limited reflection seismograms}, SIAM Journal on Scientific and Statistical Computing, 7(4), 1307-1330, 1986.
+
+\bibitem{SP61} D. Slepian, H.\,O. Pollak, \emph{Prolate spheroidal wave functions, Fourier analysis and uncertainty, I}, Bell System Technical Journal, 40(1), 43-63, 1961.
+
+\bibitem{LP61} H.\,J. Landau, H.\,O. Pollak, \emph{Prolate spheroidal wave functions, Fourier analysis and uncertainty, II}, Bell System Technical Journal, 40(1), 65-84, 1961.
+
+\bibitem{CRT06} E.\,J. Candès, J. Romberg, T. Tao, \emph{Robust uncertainty principles: exact signal reconstruction from highly incomplete frequency information}, IEEE Transactions on Information Theory, 52(2), 489-509, 2006.
+
+\bibitem{Don06} D.\,L. Donoho, \emph{Compressed sensing}, IEEE Transactions on Information Theory, 52(4), 1289-1306, 2006.
+
+\bibitem{GS15} O. Romani Picas, H. Parra Rodriguez, D. Dabiri, H. Tokuda, W. Hariya, K. Oishi, X. Serra, \emph{A real-time system for measuring sound goodness in instrumental sounds}, 138th Audio Engineering Society Convention, 2015. Dữ liệu Good-sounds, Universitat Pompeu Fabra, giấy phép Creative Commons Attribution 3.0.
+
+\end{thebibliography}
+
+% =====================================================================
+\clearpage
+% Phụ lục: không đánh số trang (số trang kết thúc ở Tài liệu tham khảo)
+\pagestyle{empty}
+\pagenumbering{gobble}
+\section*{Phụ lục}
+\addcontentsline{toc}{section}{Phụ lục}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+
+Phụ lục vẽ dạng sóng của cả $16$ đầu vào ở kích thước đầy đủ (Hình~\ref{fig:A_c1} đến~\ref{fig:A_s2}), bằng chương trình từ các tệp kết quả của thuật toán.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/wave_contig_Test1.pdf}
+\caption{Dạng sóng đầy đủ, Test~1 (nốt D5), contiguous.}
+\label{fig:A_c1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/wave_contig_Test2.pdf}
+\caption{Dạng sóng đầy đủ, Test~2 (chuỗi nốt), contiguous.}
+\label{fig:A_c2}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/wave_scat_Test1.pdf}
+\caption{Dạng sóng đầy đủ, Test~1 (nốt D5), scattered.}
+\label{fig:A_s1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/wave_scat_Test2.pdf}
+\caption{Dạng sóng đầy đủ, Test~2 (chuỗi nốt), scattered.}
+\label{fig:A_s2}
+\end{figure}
+
+\end{document}
