@@ -1,0 +1,48 @@
+﻿Test1_s0_filtered_within                 rho= 0.629 q=0.754345 1-lam=4.31e-01 it=   30 conv=30 SNR zero/lin/alt/exact/1e6 = 0.0/17.0/143.9/149.7/149.7 dB  bound 2.23e-06<= 9.07e-06 mism=0.0e+00 eq=2.4e-16 leak=2.4e-08 0.4s
+                                         SNR vs s=146.0 dB, s vs x on T=151.0 dB, rmsT/rms=0.568, #eig>0.5=1, top=0.5690365247;0.0588879959;0.0009550675;0.0000044609;0.000000
+Test1_s0_filtered_beyond                 rho= 6.037 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/-2.7/1.0/103.5/14.8 dB  bound 9.26e-06<= 4.13e+01 mism=0.0e+00 eq=1.3e-13 leak=2.4e-08 18.0s
+                                         SNR vs s=1.0 dB, s vs x on T=153.1 dB, rmsT/rms=1.013, #eig>0.5=6, top=0.9999998921;0.9999923307;0.9997555659;0.9954987344;0.950722
+Test1_s0_unfiltered_within               rho= 0.629 q=0.754345 1-lam=4.31e-01 it=   30 conv=30 SNR zero/lin/alt/exact/1e6 = 0.0/28.9/11.9/11.9/11.9 dB  bound 6.21e+00<= 2.53e+01 mism=9.6e-09 eq=1.1e-16 leak=2.4e-08 0.3s
+                                         SNR vs s=19.7 dB, s vs x on T=15.5 dB, rmsT/rms=0.500, #eig>0.5=1, top=0.5690365247;0.0588879959;0.0009550675;0.0000044609;0.000000
+Test1_s0_unfiltered_beyond               rho= 6.037 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/-2.8/-1.2/-31.6/-12.5 dB  bound 5.15e+01<= 1.15e+08 mism=9.6e-09 eq=5.5e-14 leak=2.4e-08 16.5s
+                                         SNR vs s=-1.1 dB, s vs x on T=24.0 dB, rmsT/rms=1.007, #eig>0.5=6, top=0.9999998921;0.9999923307;0.9997555659;0.9954987344;0.950722
+Test1_scat_filtered_within               rho= 0.629 q=0.354668 1-lam=8.74e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/38.2/155.0/155.0/155.0 dB  bound 2.23e-06<= 3.45e-06 mism=0.0e+00 eq=8.3e-17 leak=2.4e-08 0.1s
+                                         SNR vs s=172.2 dB, s vs x on T=156.2 dB, rmsT/rms=1.143, #eig>0.5=0, top=0.1257894043;0.1257877886;0.1257736920;0.1257714482;0.125761
+Test1_scat_filtered_beyond               rho= 6.037 q=0.362126 1-lam=8.69e-01 it=   11 conv=11 SNR zero/lin/alt/exact/1e6 = 0.0/37.9/150.2/150.2/150.2 dB  bound 2.23e-06<= 3.49e-06 mism=0.0e+00 eq=2.8e-16 leak=2.4e-08 0.1s
+                                         SNR vs s=168.1 dB, s vs x on T=151.3 dB, rmsT/rms=1.032, #eig>0.5=0, top=0.1311350285;0.1293300287;0.1266655213;0.1265406788;0.126255
+Test1_scat_unfiltered_within             rho= 0.629 q=0.354668 1-lam=8.74e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/37.9/26.1/26.1/26.1 dB  bound 6.21e+00<= 9.62e+00 mism=9.6e-09 eq=1.4e-16 leak=2.4e-08 0.1s
+                                         SNR vs s=44.0 dB, s vs x on T=27.3 dB, rmsT/rms=1.152, #eig>0.5=0, top=0.1257894043;0.1257877886;0.1257736920;0.1257714482;0.125761
+Test1_scat_unfiltered_beyond             rho= 6.037 q=0.362126 1-lam=8.69e-01 it=   11 conv=11 SNR zero/lin/alt/exact/1e6 = 0.0/34.8/22.2/22.2/22.2 dB  bound 6.20e+00<= 9.73e+00 mism=9.6e-09 eq=2.2e-16 leak=2.4e-08 0.2s
+                                         SNR vs s=40.1 dB, s vs x on T=23.4 dB, rmsT/rms=1.037, #eig>0.5=0, top=0.1311350285;0.1293300287;0.1266655213;0.1265406788;0.126255
+Test2_scat_filtered_within               rho= 0.629 q=0.354669 1-lam=8.74e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/45.5/150.5/150.4/150.4 dB  bound 9.91e-07<= 1.54e-06 mism=0.0e+00 eq=4.3e-17 leak=2.4e-08 0.1s
+                                         SNR vs s=169.2 dB, s vs x on T=151.6 dB, rmsT/rms=1.286, #eig>0.5=0, top=0.1257900219;0.1257852606;0.1257831187;0.1257810474;0.125779
+Test2_scat_filtered_beyond               rho= 6.038 q=0.357335 1-lam=8.72e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/39.2/150.5/150.6/150.6 dB  bound 9.91e-07<= 1.54e-06 mism=0.0e+00 eq=6.2e-17 leak=2.4e-08 0.1s
+                                         SNR vs s=167.9 dB, s vs x on T=151.8 dB, rmsT/rms=0.861, #eig>0.5=0, top=0.1276885553;0.1261652936;0.1260851836;0.1260184573;0.125948
+Test2_scat_unfiltered_within             rho= 0.629 q=0.354669 1-lam=8.74e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/45.4/35.5/35.5/35.5 dB  bound 8.24e-01<= 1.28e+00 mism=2.0e-09 eq=5.6e-17 leak=2.4e-08 0.1s
+                                         SNR vs s=53.5 dB, s vs x on T=36.7 dB, rmsT/rms=1.289, #eig>0.5=0, top=0.1257900219;0.1257852606;0.1257831187;0.1257810474;0.125779
+Test2_scat_unfiltered_beyond             rho= 6.038 q=0.357335 1-lam=8.72e-01 it=   10 conv=10 SNR zero/lin/alt/exact/1e6 = 0.0/39.5/33.8/33.8/33.8 dB  bound 8.24e-01<= 1.28e+00 mism=2.0e-09 eq=8.3e-17 leak=2.4e-08 0.2s
+                                         SNR vs s=51.8 dB, s vs x on T=35.0 dB, rmsT/rms=0.862, #eig>0.5=0, top=0.1276885553;0.1261652936;0.1260851836;0.1260184573;0.125948
+Test2_s1_filtered_within                 rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   23 conv=23 SNR zero/lin/alt/exact/1e6 = 0.0/13.2/114.0/157.9/157.9 dB  bound 9.91e-07<= 4.04e-06 mism=0.0e+00 eq=3.8e-17 leak=2.4e-08 0.4s
+                                         SNR vs s=114.0 dB, s vs x on T=161.3 dB, rmsT/rms=0.018, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s1_filtered_beyond                 rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/2.0/1.1/105.4/9.6 dB  bound 4.17e-06<= 1.84e+01 mism=0.0e+00 eq=2.3e-14 leak=2.4e-08 28.7s
+                                         SNR vs s=1.1 dB, s vs x on T=153.2 dB, rmsT/rms=1.681, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
+Test2_s1_unfiltered_within               rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   24 conv=24 SNR zero/lin/alt/exact/1e6 = 0.0/1.1/2.0/2.0/2.0 dB  bound 8.24e-01<= 3.35e+00 mism=2.0e-09 eq=7.9e-17 leak=2.4e-08 0.3s
+                                         SNR vs s=9.4 dB, s vs x on T=5.3 dB, rmsT/rms=0.017, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s1_unfiltered_beyond               rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/2.0/0.9/-15.8/3.5 dB  bound 4.77e+00<= 1.53e+07 mism=2.0e-09 eq=2.9e-14 leak=2.4e-08 43.2s
+                                         SNR vs s=0.9 dB, s vs x on T=37.6 dB, rmsT/rms=1.681, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
+Test2_s2_filtered_within                 rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   20 conv=20 SNR zero/lin/alt/exact/1e6 = 0.0/31.2/120.6/153.8/153.8 dB  bound 9.91e-07<= 4.04e-06 mism=0.0e+00 eq=4.6e-17 leak=2.4e-08 0.5s
+                                         SNR vs s=120.6 dB, s vs x on T=156.0 dB, rmsT/rms=0.039, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s2_filtered_beyond                 rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/-0.7/6.3/99.9/8.5 dB  bound 5.04e-06<= 1.84e+01 mism=0.0e+00 eq=4.2e-14 leak=2.4e-08 25.6s
+                                         SNR vs s=6.3 dB, s vs x on T=152.1 dB, rmsT/rms=1.079, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
+Test2_s2_unfiltered_within               rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   20 conv=20 SNR zero/lin/alt/exact/1e6 = 0.0/21.5/10.9/10.9/10.9 dB  bound 8.24e-01<= 3.35e+00 mism=2.0e-09 eq=4.7e-17 leak=2.4e-08 0.3s
+                                         SNR vs s=30.1 dB, s vs x on T=11.4 dB, rmsT/rms=0.053, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s2_unfiltered_beyond               rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/-0.6/2.6/-21.2/-15.6 dB  bound 5.61e+00<= 1.53e+07 mism=2.0e-09 eq=2.0e-14 leak=2.4e-08 27.9s
+                                         SNR vs s=2.6 dB, s vs x on T=30.4 dB, rmsT/rms=1.078, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
+Test2_s3_filtered_within                 rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   23 conv=23 SNR zero/lin/alt/exact/1e6 = 0.0/8.0/113.9/135.7/135.7 dB  bound 9.91e-07<= 4.04e-06 mism=0.0e+00 eq=3.2e-17 leak=2.4e-08 0.3s
+                                         SNR vs s=113.6 dB, s vs x on T=142.6 dB, rmsT/rms=0.011, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s3_filtered_beyond                 rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/2.6/2.5/92.8/26.3 dB  bound 5.58e-06<= 1.84e+01 mism=0.0e+00 eq=4.6e-14 leak=2.4e-08 28.2s
+                                         SNR vs s=2.5 dB, s vs x on T=152.2 dB, rmsT/rms=0.529, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
+Test2_s3_unfiltered_within               rho= 0.629 q=0.754362 1-lam=4.31e-01 it=   24 conv=24 SNR zero/lin/alt/exact/1e6 = 0.0/9.8/-4.3/-4.3/-4.3 dB  bound 8.24e-01<= 3.35e+00 mism=2.0e-09 eq=4.6e-17 leak=2.4e-08 0.3s
+                                         SNR vs s=-9.4 dB, s vs x on T=2.6 dB, rmsT/rms=0.036, #eig>0.5=1, top=0.5690616784;0.0588969811;0.0009553285;0.0000044626;0.000000
+Test2_s3_unfiltered_beyond               rho= 6.038 q=1.000000 1-lam=1.08e-07 it= 2000 conv=None SNR zero/lin/alt/exact/1e6 = 0.0/2.6/2.2/-18.6/-10.4 dB  bound 2.20e+00<= 1.53e+07 mism=2.0e-09 eq=1.7e-14 leak=2.4e-08 28.0s
+                                         SNR vs s=2.2 dB, s vs x on T=33.9 dB, rmsT/rms=0.530, #eig>0.5=6, top=0.9999998922;0.9999923381;0.9997557830;0.9955023259;0.950755
